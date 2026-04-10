@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fake News Detector</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #0a0a0f;
+      color: #e8e8f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      background-image: radial-gradient(ellipse at 20% 50%, #1a0a2e 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 20%, #0a1a2e 0%, transparent 50%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: #a5b4fc;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.9rem;
+      border-radius: 99px;
+      margin-bottom: 1.2rem;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #e8e8f0 30%, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.8rem;
+    }
+
+    header p {
+      color: #6b7280;
+      font-size: 1rem;
+      font-weight: 300;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 20px;
+      padding: 2rem;
+      backdrop-filter: blur(10px);
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #6b7280;
+      margin-bottom: 0.6rem;
+    }
+
+    textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+      color: #e8e8f0;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 300;
+      resize: vertical;
+      min-height: 160px;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: rgba(99, 102, 241, 0.5);
+    }
+
+    textarea::placeholder { color: #374151; }
+
+    button {
+      width: 100%;
+      margin-top: 1.2rem;
+      padding: 0.9rem;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    button:hover { opacity: 0.9; transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    #result {
+      margin-top: 1.5rem;
+      display: none;
+    }
+
+    .result-box {
+      border-radius: 14px;
+      padding: 1.5rem;
+      border: 1px solid;
+    }
+
+    .result-box.fake {
+      background: rgba(239, 68, 68, 0.08);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .result-box.real {
+      background: rgba(34, 197, 94, 0.08);
+      border-color: rgba(34, 197, 94, 0.3);
+    }
+
+    .result-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-bottom: 0.8rem;
+    }
+
+    .result-box.fake .result-label { color: #f87171; }
+    .result-box.real .result-label { color: #4ade80; }
+
+    .result-stats {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #6b7280;
+    }
+
+    .stat-value {
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: #e8e8f0;
+    }
+
+    .loading {
+      text-align: center;
+      color: #6b7280;
+      font-size: 0.9rem;
+      padding: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">NLP Project</div>
+      <h1>Fake News Detector</h1>
+      <p>Paste any news article to check if it's real or fake</p>
+    </header>
+
+    <div class="card">
+      <label for="newsInput">News Article Text</label>
+      <textarea id="newsInput" placeholder="Paste your news article here..."></textarea>
+      <button onclick="predict()" id="btn">Analyze Article</button>
+
+      <div id="result"></div>
+    </div>
+  </div>
+
+  <script>
+    async function predict() {
+      const text = document.getElementById("newsInput").value.trim();
+      const resultDiv = document.getElementById("result");
+      const btn = document.getElementById("btn");
+
+      if (!text) {
+        alert("Please paste a news article first!");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Analyzing...";
+      resultDiv.style.display = "block";
+      resultDiv.innerHTML = '<div class="loading">🔍 Analyzing article...</div>';
+
+      try {
+        const res = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text })
+        });
+
+        const data = await res.json();
+        const isFake = data.label === 0;
+
+        resultDiv.innerHTML = `
+          <div class="result-box ${isFake ? 'fake' : 'real'}">
+            <div class="result-label">${data.prediction}</div>
+            <div class="result-stats">
+              <div class="stat">
+                <span class="stat-label">Confidence</span>
+                <span class="stat-value">${data.confidence}</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Fake Probability</span>
+                <span class="stat-value">${data.fake_prob}</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Real Probability</span>
+                <span class="stat-value">${data.real_prob}</span>
+              </div>
+            </div>
+          </div>`;
+      } catch (err) {
+        resultDiv.innerHTML = '<div class="loading">⚠️ Error connecting to server. Make sure app.py is running.</div>';
+      }
+
+      btn.disabled = false;
+      btn.textContent = "Analyze Article";
+    }
+  </script>
+</body>
+</html>
